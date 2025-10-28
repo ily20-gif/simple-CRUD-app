@@ -1,0 +1,155 @@
+<!DOCTYPE html> 
+<html lang="fr"> 
+<head> 
+  <meta charset="UTF-8"> 
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+  <title>Gestion du Catalogue de Produits</title>
+  <style> body { font-family: Arial, sans-serif; margin: 20px; padding: 20px; background-color: #f8f9fa; } 
+  h1, h2 { text-align: center; color: #333; } 
+  .form-container, .filter-container { text-align: center; margin-bottom: 20px; } 
+  input { margin: 5px; padding: 8px; width: 150px; }
+  button { background-color: #28a745; color: white; border: none; padding: 8px 12px; cursor: pointer; } 
+  button:hover { background-color: #218838; } 
+  table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+  th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+  th { background-color: #007bff; color: white; } 
+  td button { background-color: #dc3545; }
+  td button:hover { background-color: #c82333; } 
+  </style>
+</head>
+<body>
+  <h1>📦 Gestion du Catalogue de Produits</h1>
+  <div class="form-container"> 
+    <h2>Ajouter un Produit</h2> 
+    <input type="text" id="productId" placeholder="ID"> 
+    <input type="text" id="productName" placeholder="Nom du produit">
+    <input type="number" id="productPrice" placeholder="Prix"> 
+    <!-- Sélecteur pour la catégorie -->
+    <select id="productCategory"> 
+      <option value="">-- Toutes les catégories --</option>
+      <option value="Péripherique">Péripherique</option> 
+      <option value="Informarique">Informatique</option> 
+      <option value="Accessoire">Accessoire</option>
+    </select> 
+    <input type="number" id="productStock" placeholder="Stock"> 
+    <button id="ajouter">Ajouter</button> 
+    
+  </div> 
+  <div class="filter-container"> 
+    <h2>Filtrer</h2> 
+    <select id="filterCategory"> 
+      <option value="">-- Toutes les catégories --</option>
+      <option value="Péripherique">Péripherique</option> 
+      <option value="Informarique">Informatique</option> 
+      <option value="Accessoire">Accessoire</option> 
+      
+    </select>
+    <button id="filterbtn">Filtrer</button>
+  </div> 
+  <h2>Liste des Produits</h2>
+  <table> 
+    <thead> 
+      <tr> 
+        <th>ID</th> 
+        <th>Nom</th>
+        <th>Prix</th>
+        <th>Catégorie</th> 
+        <th>Stock</th>
+        <th>Actions</th> 
+        
+      </tr>
+    </thead> 
+    <tbody id="productTableBody"> 
+      <!-- Les produits seront affichés ici --> 
+    </tbody> 
+    
+  </table> 
+  <h2>Total du Stock</h2>
+  <p id="totalValue">Valeur totale : 0 €</p>
+  <script>
+  //une tableau js pour stocker et manipuler les objet
+   let products = []
+   // Références aux éléments DOM
+    let tableBody = document.querySelector("#productTableBody")
+    let filterCategory = document.querySelector("#filterCategory")
+    let filterBtn = document.querySelector('#filterbtn')
+    let totalValue = document.querySelector('#totalValue')
+    let btnAjo= document.querySelector("#ajouter")
+    let id = document.querySelector("#productId")
+    let name = document.querySelector("#productName")
+    let price = document.querySelector("#productPrice")
+    let category = document.querySelector("#productCategory")
+    let stock = document.querySelector("#productStock")
+  // ajouter un gestionnaire a la button ajouter pour ajouter le produit a table js et l'affiche en table html 
+   btnAjo.addEventListener('click', function(e) {
+       if (!id.value || !name.value || !price.value || !category.value || !stock.value) {
+            alert("Veuillez remplir tous les champs !")
+            return
+          }
+            
+            let product = {
+              id: id.value,
+              name: name.value,
+              price: price.value,
+              category: category.value,
+              stock: stock.value
+            }
+            id.value = ""
+            name.value = ""
+            price.value = ""            
+            category.value = ""   
+            stock.value = ""
+            products.push(product)
+            afficher(products)
+            afficherTotal(products)
+         
+        })
+  // function pour l'affichage 
+ function afficher(arr){
+   tableBody.innerHTML=""
+   arr.forEach((prd,index)=>{
+    let tr=tableBody.insertRow()
+    let tdId=tr.insertCell()
+    tdId.textContent=prd.id
+    let tdName=tr.insertCell()
+    tdName.textContent=prd.name
+    let tdPrice=tr.insertCell()
+    tdPrice.textContent=prd.price
+    let tdCat=tr.insertCell()
+    tdCat.textContent=prd.category
+    let tdStk=tr.insertCell()
+    tdStk.textContent=prd.stock
+    let tdAct=tr.insertCell()
+    let btn=document.createElement("button")
+    btn.onclick = ()=> supprimer(arr,index)
+    btn.textContent="supprimer"
+    btn.className="delete-btn"
+    tdAct.append(btn)
+  })
+  }
+  //function pour supprimer un produit et actualiser l'affichage du table html et total
+  function supprimer(arr,index){
+        products.splice(index,1)
+            afficher(arr)
+            afficherTotal(arr)
+  }
+     // Filtrer par catégorie
+   filterBtn.addEventListener('click', function() {
+     let categorie = filterCategory.value
+     if (categorie) {
+           let filteredProducts = products.filter(product => product.category == categorie)
+           afficher(filteredProducts)
+           afficherTotal(filteredProducts)
+     } else {
+           afficher(products)
+           afficherTotal(products)
+     }
+   })
+
+ // Calculer la valeur totale
+ function afficherTotal(arr) {
+    let total = arr.reduce((sum, product) => sum + (product.price * product.stock), 0)
+    totalValue.textContent = "Valeur totale : " + total.toFixed(2) + " €"
+        }
+  
+  </script>
